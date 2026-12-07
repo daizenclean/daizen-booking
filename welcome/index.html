@@ -262,16 +262,12 @@
         <div class="row-item"><div class="t"><b>天井埋め込み（天カセ・業務用）</b><span>26,000円/台｜対応できない地域があります。担当者よりご連絡します</span></div>
           <div class="ctr"><button type="button" data-k="tenkase" data-d="-1" aria-label="天井埋め込み（天カセ・業務用）を減らす">−</button><output id="o_tenkase">0</output><button type="button" data-k="tenkase" data-d="1" aria-label="天井埋め込み（天カセ・業務用）を増やす">＋</button></div></div>
         <p style="font-weight:700;margin:14px 0 2px">オプション（台数分お選びください）</p>
-        <div class="row-item"><div class="t"><b>3点セット</b><span>防カビ抗菌コート＋室外機＋ドレンホース｜7,000円/台（別々に頼むより2,000円お得）</span></div>
-          <div class="ctr"><button type="button" data-k="set3" data-d="-1" aria-label="3点セットを減らす">−</button><output id="o_set3">0</output><button type="button" data-k="set3" data-d="1" aria-label="3点セットを増やす">＋</button></div></div>
         <div class="row-item"><div class="t"><b>防カビ・抗菌コート</b><span>1,800円/台</span></div>
           <div class="ctr"><button type="button" data-k="coat" data-d="-1" aria-label="防カビ・抗菌コートを減らす">−</button><output id="o_coat">0</output><button type="button" data-k="coat" data-d="1" aria-label="防カビ・抗菌コートを増やす">＋</button></div></div>
         <div class="row-item"><div class="t"><b>室外機クリーニング</b><span>2,000円/台</span></div>
           <div class="ctr"><button type="button" data-k="outdoor" data-d="-1" aria-label="室外機クリーニングを減らす">−</button><output id="o_outdoor">0</output><button type="button" data-k="outdoor" data-d="1" aria-label="室外機クリーニングを増やす">＋</button></div></div>
         <div class="row-item"><div class="t"><b>ドレンホース洗浄</b><span>1,800円/台</span></div>
           <div class="ctr"><button type="button" data-k="drain" data-d="-1" aria-label="ドレンホース洗浄を減らす">−</button><output id="o_drain">0</output><button type="button" data-k="drain" data-d="1" aria-label="ドレンホース洗浄を増やす">＋</button></div></div>
-        <div class="row-item" style="border-bottom:0"><div class="t"><b>おまとめセット</b><span>室外機＋防カビ・抗菌コート｜6,500円/台</span></div>
-          <div class="ctr"><button type="button" data-k="omatome" data-d="-1" aria-label="おまとめセットを減らす">−</button><output id="o_omatome">0</output><button type="button" data-k="omatome" data-d="1" aria-label="おまとめセットを増やす">＋</button></div></div>
         <div class="est"><b>概算金額</b><div class="v">¥<span id="e_total">6,000</span><small> 円（税込・駐車場代別）</small></div></div>
 
         <h3 style="margin-top:20px">2. ご予約情報を入力する</h3>
@@ -555,9 +551,9 @@
   });
   $('goForm').addEventListener('click', function () { showForm('はいから'); });
   // ---------- 予約フォーム（予約ページと同じ計算・同じ必須チェック。送信はしない） ----------
-  var NORMAL = { unit: 6000, auto: 4000, set3: 7000, coat: 2500, outdoor: 4000, drain: 2500, tenkase: 26000, omatome: 6500 };
+  var NORMAL = { unit: 6000, auto: 4000, coat: 1800, outdoor: 2000, drain: 1800, tenkase: 26000 };
   // 天カセは壁掛けと別に数える。おまとめは壁掛け＋天カセの台数まで
-  var ZERO = { units: 1, auto: 0, set3: 0, coat: 0, outdoor: 0, drain: 0, tenkase: 0, omatome: 0 };
+  var ZERO = { units: 1, auto: 0, coat: 0, outdoor: 0, drain: 0, tenkase: 0 };
   var st = Object.assign({}, ZERO);
   var yen = function (n) { return n.toLocaleString('ja-JP'); };
   function total() {
@@ -871,11 +867,11 @@
     runThanks(faqId, sv ? sv.sum : '', sv ? sv.ctx : {}, sv ? sv.mine : null);
   } else if (new URLSearchParams(location.search).get('thanks') === 'test') {
     hideAll();
-    st = Object.assign({}, ZERO, { units: 2, set3: 1, tenkase: 1 });
+    st = Object.assign({}, ZERO, { units: 2, tenkase: 1 });
     $('f_nominate').checked = true;
     $('doneMsg').innerHTML = '受付番号 <b>R0000-0</b>（試し）<br>（試しの画面です。予約は送っていません）';
     $('waitPanel').removeAttribute('hidden');
-    startThanks('R0000-0', [{ name: 'エアコンクリーニング 2台', amount: 12000 }, { name: '3点セット（防カビ抗菌コート・室外機・ドレンホース） 1台', amount: 7000 }], { date1: (function () { var t = new Date(Date.now() + 9 * 36e5 + 7 * 864e5); return t.toISOString().slice(0, 10); })(), time1: '9時〜12時', area: '東京', address: '（試しの住所）', housing: '戸建て', pet: 'あり', pet_count: '1', payment: 'onsite', parking: '敷地内に駐車可', nominate_name: '（試しのスタッフ）' });
+    startThanks('R0000-0', [{ name: 'エアコンクリーニング 2台', amount: 12000 }], { date1: (function () { var t = new Date(Date.now() + 9 * 36e5 + 7 * 864e5); return t.toISOString().slice(0, 10); })(), time1: '9時〜12時', area: '東京', address: '（試しの住所）', housing: '戸建て', pet: 'あり', pet_count: '1', payment: 'onsite', parking: '敷地内に駐車可', nominate_name: '（試しのスタッフ）' });
   } else {
     track('到着');
     start();
