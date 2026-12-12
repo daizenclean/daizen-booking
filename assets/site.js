@@ -151,6 +151,24 @@ async function loadReviews(){
 }
 
 renderChrome();
+
+// 効果測定: ?src=（媒体名）をページを移っても予約ページ・案内係チャットへ引き継ぐ
+(function preserveSrc(){
+  const valid = ["instagram","facebook","ameblo","gbp","ekiten","line","hp","peraichi"];
+  let src = new URLSearchParams(location.search).get("src") || "";
+  try {
+    if (valid.includes(src)) sessionStorage.setItem("daizen_src", src);
+    else src = sessionStorage.getItem("daizen_src") || "";
+  } catch (e) { /* 保存できない環境ではURLの引き継ぎのみ */ }
+  if (!valid.includes(src)) return;
+  document.querySelectorAll('a[href*="booking.html"], a[href*="welcome/"]').forEach(a => {
+    const u = new URL(a.getAttribute("href"), location.href);
+    if (u.origin !== location.origin) return;
+    u.searchParams.set("src", src);
+    a.href = u.href;
+  });
+})();
+
 hideExpired();
 loadReviews();
 setupReveal();
