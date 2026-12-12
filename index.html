@@ -531,6 +531,13 @@ document.querySelectorAll("[data-count]").forEach(el => {
   });
   io.observe(el);
 });
+// 効果測定: ?src= を予約ページと案内係チャットへ引き継ぐ
+const srcParam = new URLSearchParams(location.search).get("src");
+if (srcParam) document.querySelectorAll('a[href^="booking.html"], a[href^="welcome/"]').forEach(a => {
+  const u = new URL(a.getAttribute("href"), location.href);
+  u.searchParams.set("src", srcParam);
+  a.href = u.pathname.split("/").slice(-2).join("/") + u.search;
+});
 </script>
 </body>
 </html>
