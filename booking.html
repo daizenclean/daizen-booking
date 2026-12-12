@@ -336,6 +336,9 @@ form.addEventListener("submit", async e => {
   if (!form.checkValidity()) { fail("未入力の必須項目があります。"); form.querySelector(":invalid")?.focus(); return; }
 
   const data = Object.fromEntries(new FormData(form).entries());
+  const srcLabels = {instagram:"Instagram",facebook:"Facebook",ameblo:"アメブロ",gbp:"Googleビジネスプロフィール",ekiten:"エキテン",line:"公式LINE",hp:"本物ホームページ",peraichi:"ペライチサイト"};
+  const srcCode = new URLSearchParams(location.search).get("src") || "";
+  if (srcLabels[srcCode]) data.source = srcLabels[srcCode] + (data.source ? "／自己申告：" + data.source : "");
   data.items = chosen().map(m => `${lineText(m)}（${itemPrice(m).toLocaleString()}円${m.from ? "〜" : ""}）`).join("\n");
   data.total = total();
   data.submittedAt = new Date().toISOString();
