@@ -726,18 +726,21 @@
     });
     if (!CONFIG.GAS_URL) { $('formMsg').textContent = 'このページからの送信は準備中です。ご予約はお電話（☎03-3442-5646）でお願いします。'; $('formMsg').hidden = false; return; }
     btn.disabled = true; btn.textContent = '送信中…'; $('formMsg').hidden = true;
-    fetch(CONFIG.GAS_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(data) })
-      .then(function (r) { return r.text(); })
-      .then(function (txt) {
-        // iPhone 等で返事が読めないときは受付済みとして扱う（いまの予約ページと同じ）
-        var j; try { j = JSON.parse(txt); } catch (_) { j = { ok: true, id: '（確認メールをご覧ください）' }; }
-        if (!j.ok) throw new Error(j.error || '送信失敗');
+    // 受付GASはフォーム形式（e.parameter）で受け取る。予約ページ booking.html と同じ送り方にする
+    var params = new URLSearchParams({
+      name: data.name || '', kana: data.kana || '', tel: data.phone || '', email: data.email || '',
+      zip: data.zip || '', pref: data.area || '', address: data.address || '', house: data.housing || '',
+      date1: data.date1 || '', date2: data.date2 || '', date3: data.date3 || '',
+      items: data.breakdown || '', total: String(total()),
+      payment: data.payment || '', parking: data.parking || '',
+      memo: note, source: '案内係チャット', coupon: data.coupon || ''
+    });
+    fetch(CONFIG.GAS_URL, { method: 'POST', mode: 'no-cors', body: params })
+      .then(function () {
         track('申込完了', '台数:' + st.units + (st.tenkase ? ' 天カセ:' + st.tenkase : '') + ' 概算:' + total() + (ref ? ' 紹介コードあり' : ''));
         hideAll();
-        $('doneMsg').innerHTML = '受付番号 <b>' + esc(j.id) + '</b><br>確認メールをお送りしました。作業日は担当者よりご連絡のうえ確定します。';
+        $('doneMsg').innerHTML = '送信が完了しました。<br>確認メールをお送りしました。作業日は担当者よりご連絡のうえ確定します。';
         $('waitPanel').hidden = false;
-        // 受付番号が読めたときだけ、案内係チャットへ（紹介リンクは会話の最後にキャラが渡す）
-        if (/^R\d{4}-\d+$/.test(String(j.id))) startThanks(String(j.id), lines, data);
         window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
       })
       .catch(function (err) {
