@@ -346,6 +346,8 @@
         </div>
         <label for="f_note">ご要望・備考</label>
         <textarea id="f_note" name="note" placeholder="設置場所、メーカー、気になる症状、10年以上の機種かどうか、その他のお掃除のご相談内容 など"></textarea>
+        <label for="f_prev_site">前回はどのネットサイトからご利用でしたか <small>任意</small></label>
+        <select id="f_prev_site" name="prev_site"><option value="">選択してください（任意）</option><option>初めて</option><option value="おうちにプロサイト">おうちにプロ</option><option value="ユアマイスターサイト">ユアマイスター</option><option value="ミツモアサイト">ミツモア</option><option>ホームページ</option><option>DAIZEN予約サイト</option><option>公式LINE</option><option>ご紹介・その他</option></select>
         <label for="ref_code">紹介コード <small>任意・ご家族やお知り合いから紹介された方</small></label>
         <input id="ref_code" name="ref_code" placeholder="例：R0929-311" autocomplete="off">
         <div class="refnote" id="refnote" hidden>ご紹介ありがとうございます。紹介コードが入っています。</div>
@@ -731,7 +733,7 @@
       date1: data.date1 || '', date2: data.date2 || '', date3: data.date3 || '',
       items: data.breakdown || '', total: String(total()),
       payment: data.payment || '', parking: data.parking || '',
-      memo: note, source: '案内係チャット' + (function(){var m={instagram:'／Instagram',facebook:'／Facebook',ameblo:'／アメブロ',gbp:'／Googleビジネスプロフィール',ekiten:'／エキテン',line:'／公式LINE',hp:'／本物ホームページ',peraichi:'／ペライチサイト'};var s=new URLSearchParams(location.search).get('src')||'';if(!m[s]){try{s=sessionStorage.getItem('daizen_src')||'';}catch(e){}}return m[s]||'';})(), coupon: data.coupon || ''
+      memo: note, source: '案内係チャット' + (function(){var m={instagram:'／Instagram',facebook:'／Facebook',ameblo:'／アメブロ',gbp:'／Googleビジネスプロフィール',ekiten:'／エキテン',line:'／公式LINE',hp:'／本物ホームページ',peraichi:'／ペライチサイト'};var s=new URLSearchParams(location.search).get('src')||'';if(!m[s]){try{s=sessionStorage.getItem('daizen_src')||'';}catch(e){}}return m[s]||'';})() + (data.prev_site ? '／前回：' + data.prev_site : ''), coupon: data.coupon || ''
     });
     fetch(CONFIG.GAS_URL, { method: 'POST', mode: 'no-cors', body: params })
       .then(function () {
