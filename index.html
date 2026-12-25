@@ -513,23 +513,31 @@
 <script>
 CarpetMovie.mount(document.querySelector(".carpet-movie"));
 
-// 数字のカウントアップ
+// スロットマシン数字アニメ（ぐるぐる回って止まる）
 document.querySelectorAll("[data-count]").forEach(el => {
   const dec = Number(el.dataset.dec || 0);
   const fmt = v => dec ? v.toFixed(dec) : el.dataset.plain ? String(Math.round(v)) : Math.round(v).toLocaleString();
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) return;
-  const io = new IntersectionObserver(([e]) => {
-    if (!e.isIntersecting) return; io.disconnect();
-    const start = Number(el.dataset.count), from = start > 1900 ? start - 40 : 0, t0 = performance.now();
+  const spin = () => {
+    const t0 = performance.now(), dur = 1800;
     const step = now => {
-      const end = Number(el.dataset.count);   // 途中で口コミ数が自動更新されても最新値で止まる
-      const p = Math.min(1, (now - t0) / 1400);
-      el.textContent = fmt(from + (end - from) * (1 - Math.pow(1 - p, 3)));
-      if (p < 1) requestAnimationFrame(step);
+      const end = Number(el.dataset.count);
+      const p = Math.min(1, (now - t0) / dur);
+      if (p < 1) {
+        const range = dec ? end * 2 : Math.max(end * 2, 10);
+        el.textContent = fmt(Math.random() * range);
+        requestAnimationFrame(step);
+      } else {
+        el.textContent = fmt(end);
+      }
     };
     requestAnimationFrame(step);
-  });
+  };
+  if (!("IntersectionObserver" in window)) { spin(); return; }
+  const io = new IntersectionObserver(([e]) => {
+    if (!e.isIntersecting) return; io.disconnect(); spin();
+  }, {threshold: 0.2});
   io.observe(el);
+  el.closest(".stat")?.addEventListener("click", spin);
 });
 // 効果測定: ?src= を予約ページと案内係チャットへ引き継ぐ
 const srcParam = new URLSearchParams(location.search).get("src");
