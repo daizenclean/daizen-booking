@@ -520,17 +520,19 @@ document.querySelectorAll("[data-count]").forEach(el => {
   const burstStars = () => {
     const box = el.closest(".stat"); if (!box) return;
     box.style.position = "relative"; box.style.overflow = "visible";
-    for (let i = 0; i < 14; i++) {
+    const pieces = ["☆","★","✦","🎉","🎊","✨","●","■"];
+    const colors = ["#e6a817","#e63b2e","#1a9e6b","#2470c9","#e65aa8","#7b4fd0"];
+    for (let i = 0; i < 36; i++) {
       const s = document.createElement("span");
-      s.textContent = "☆";
-      const ang = Math.random() * Math.PI * 2, dist = 50 + Math.random() * 70;
-      s.style.cssText = "position:absolute;left:50%;top:40%;font-size:" + (14 + Math.random() * 16) + "px;color:#e6a817;pointer-events:none;z-index:5;transition:all .9s ease-out;opacity:1";
+      s.textContent = pieces[Math.floor(Math.random() * pieces.length)];
+      const ang = Math.random() * Math.PI * 2, dist = 60 + Math.random() * 110;
+      s.style.cssText = "position:absolute;left:50%;top:40%;font-size:" + (12 + Math.random() * 20) + "px;color:" + colors[Math.floor(Math.random() * colors.length)] + ";pointer-events:none;z-index:5;transition:all 1.1s cubic-bezier(.17,.67,.35,1);opacity:1";
       box.appendChild(s);
       requestAnimationFrame(() => {
         s.style.transform = "translate(" + Math.cos(ang) * dist + "px," + Math.sin(ang) * dist + "px) rotate(" + (Math.random() * 360) + "deg) scale(1.4)";
         s.style.opacity = "0";
       });
-      setTimeout(() => s.remove(), 950);
+      setTimeout(() => s.remove(), 1150);
     }
   };
   const spin = () => {
