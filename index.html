@@ -517,6 +517,22 @@ CarpetMovie.mount(document.querySelector(".carpet-movie"));
 document.querySelectorAll("[data-count]").forEach(el => {
   const dec = Number(el.dataset.dec || 0);
   const fmt = v => dec ? v.toFixed(dec) : el.dataset.plain ? String(Math.round(v)) : Math.round(v).toLocaleString();
+  const burstStars = () => {
+    const box = el.closest(".stat"); if (!box) return;
+    box.style.position = "relative"; box.style.overflow = "visible";
+    for (let i = 0; i < 14; i++) {
+      const s = document.createElement("span");
+      s.textContent = "☆";
+      const ang = Math.random() * Math.PI * 2, dist = 50 + Math.random() * 70;
+      s.style.cssText = "position:absolute;left:50%;top:40%;font-size:" + (14 + Math.random() * 16) + "px;color:#e6a817;pointer-events:none;z-index:5;transition:all .9s ease-out;opacity:1";
+      box.appendChild(s);
+      requestAnimationFrame(() => {
+        s.style.transform = "translate(" + Math.cos(ang) * dist + "px," + Math.sin(ang) * dist + "px) rotate(" + (Math.random() * 360) + "deg) scale(1.4)";
+        s.style.opacity = "0";
+      });
+      setTimeout(() => s.remove(), 950);
+    }
+  };
   const spin = () => {
     const t0 = performance.now(), dur = 1800;
     const step = now => {
@@ -528,6 +544,7 @@ document.querySelectorAll("[data-count]").forEach(el => {
         requestAnimationFrame(step);
       } else {
         el.textContent = fmt(end);
+        burstStars();
       }
     };
     requestAnimationFrame(step);
