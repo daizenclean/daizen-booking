@@ -607,6 +607,33 @@
 <footer class="site-footer" id="site-footer"></footer>
 <script src="../assets/site.js"></script>
 <script>
+// 新しく追加した投稿が常に上へ来るよう、日付の新しい順に並べ替える
+(function(){
+  var grid=document.getElementById("cgrid");
+  if(!grid) return;
+  // 一覧の外に置かれたカードも一覧へ取り込む
+  document.querySelectorAll("main > a.card").forEach(function(c){
+    c.classList.remove("card"); c.classList.add("ccard");
+    var b=c.querySelector(".card-body"); if(b){b.classList.remove("card-body"); b.classList.add("cbody");}
+    var t=c.querySelector("time");
+    if(t && !t.getAttribute("datetime")){
+      var m=t.textContent.match(/(\d{4})年(\d{1,2})月(\d{1,2})日/);
+      if(m) t.setAttribute("datetime", m[1]+"-"+("0"+m[2]).slice(-2)+"-"+("0"+m[3]).slice(-2));
+    }
+    if(t && t.getAttribute("datetime")) c.dataset.year=t.getAttribute("datetime").slice(0,4);
+    grid.appendChild(c);
+  });
+  var cards=Array.prototype.slice.call(grid.querySelectorAll(".ccard"));
+  function d(c){var t=c.querySelector("time"); return t&&t.getAttribute("datetime")?t.getAttribute("datetime"):"";}
+  cards.sort(function(a,b){return d(b)<d(a)?-1:(d(b)>d(a)?1:0);});
+  cards.forEach(function(c){grid.appendChild(c);});
+  // 件数表示も実数に合わせる
+  document.querySelectorAll(".year-chips button").forEach(function(btn){
+    var y=btn.dataset.year;
+    var n=(y==="all")?cards.length:cards.filter(function(c){return c.dataset.year===y;}).length;
+    btn.textContent=btn.textContent.replace(/（\d+）/,"（"+n+"）");
+  });
+})();
 document.querySelectorAll(".year-chips button").forEach(b => b.onclick = () => {
   document.querySelectorAll(".year-chips button").forEach(x => x.classList.toggle("on", x === b));
   const y = b.dataset.year;
